@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Secrets and Credentials
+credentials.json
+perkeso-keningau-qr-*.json
+*.key
+*.pem
+.env
+
+# Tool/System files
+.claude/
+.DS_Store
+dist/
+build/
+.vscode/

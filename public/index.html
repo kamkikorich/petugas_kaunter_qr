@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waju 3-QR - Sistem Pendaftaran Petugas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 25px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 { font-size: 1.8rem; margin-bottom: 8px; }
+        .header .subtitle { font-size: 0.95rem; opacity: 0.9; }
+        .header .role-badge {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .content { padding: 30px; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+        .form-group label .required { color: #e74c3c; margin-left: 3px; }
+
+        .form-group select,
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group select:focus,
+        .form-group input[type="text"]:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .form-group textarea { min-height: 100px; resize: vertical; font-size: 0.95rem; }
+        .form-group textarea::placeholder { color: #999; font-style: italic; }
+        .form-group .hint { font-size: 0.8rem; color: #666; margin-top: 6px; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4); }
+        .submit-btn:active { transform: translateY(0); }
+        .submit-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 0.8rem;
+            color: #999;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Success Modal */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal.active { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.5) translateY(50px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-icon { font-size: 4rem; margin-bottom: 20px; }
+        .modal-title { font-size: 1.5rem; color: #27ae60; margin-bottom: 10px; }
+        .modal-message { color: #666; margin-bottom: 20px; }
+        .modal-btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Loader */
+        .loader {
+            display: inline-block;
+            width: 20px; height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .header h1 { font-size: 1.5rem; }
+            .content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="mainTitle">Waju 3-QR</h1>
+            <div class="subtitle" id="subtitle">Sistem Pendaftaran Petugas PERKESO Keningau</div>
+            <div class="role-badge" id="roleBadge">Membaca...</div>
+        </div>
+
+        <div class="content">
+            <form id="attendanceForm">
+                <!-- For Jadual (c1/c2): Dropdown select nama -->
+                <div class="form-group" id="namaGroup">
+                    <label for="nama">Pilih Nama Petugas <span class="required">*</span></label>
+                    <select id="nama" name="nama" required>
+                        <option value="">-- Pilih Nama --</option>
+                    </select>
+                    <div class="hint">Sila pilih nama petugas yang bertugas.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="gred">Gred <span class="required">*</span></label>
+                    <input type="text" id="gred" name="gred" placeholder="Auto-filled" readonly>
+                </div>
+
+                <!-- For Bantuan: Textarea for remarks (show name + gred, hide dropdown) -->
+                <div class="form-group" id="notesGroup" style="display: none;">
+                    <label for="catatan">Catatan Tugas <span class="required">*</span></label>
+                    <textarea id="catatan" name="catatan" placeholder="Contoh: Membantu majikan di kiosk..." required></textarea>
+                    <div class="hint">Sila nyatakan secara ringkas tugas yang anda lakukan.</div>
+                </div>
+
+                <!-- Hidden input untuk bantuan mode (bila dropdown disembunyikan) -->
+                <input type="hidden" id="namaInput" name="namaInput">
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span id="btnText">Hantar Pendaftaran</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="footer">&copy; 2026 PERKESO Keningau | Sistem 3-QR</div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <div class="modal-icon">✓</div>
+            <h2 class="modal-title">Berjaya!</h2>
+            <p class="modal-message" id="successMessage">Pendaftaran anda telah disimpan.</p>
+            <button class="modal-btn" onclick="closeModal()">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const pos = urlParams.get('pos') || '';
+        const role = urlParams.get('role') || '';
+
+        // Staff list (Nama - Gred)
+        const staffList = {
+            'NANCY GOLIONG': '22',
+            'WALTER BIN JUSTIN': '20',
+            'KASMAN BIN DURAMAN': '20',
+            'DONNY MAIJAR': '20',
+            'MOHAMMAD RAIS BIN GANI': '19',
+            'RIOHELVIA JENSON': '19',
+            'SHERRYLYN AMIR': '19',
+            'SITI NORHIDAYU BINTI KASSIM': '19',
+            'JENYLENN JUPILIS': '19',
+            'AISYAH BINTI MUHAMMAD SAYUTI': '19',
+            'AHMAD ZAIRUN BIN SULAIMAN': '19',
+            'SALINDAWATI BINTI DAYAH': '16',
+            'CYROLINE BINTI MADIN': '16',
+            'WAHIDAH BINTI PIDDIN': '16',
+            'JAIMI @ MD FAZUAN BIN JUDI': '14',
+            'RADDIN BIN UBIN': '14',
+            'RAMLAN BIN MAKSUD': '10'
+        };
+
+        // DOM Elements
+        const roleBadge = document.getElementById('roleBadge');
+        const subtitle = document.getElementById('subtitle');
+        const namaGroup = document.getElementById('namaGroup');
+        const notesGroup = document.getElementById('notesGroup');
+        const namaSelect = document.getElementById('nama');
+        const gredInput = document.getElementById('gred');
+        const catatanInput = document.getElementById('catatan');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+
+        // Hidden input for bantuan mode
+        const namaInput = document.getElementById('namaInput');
+
+        // Populate dropdown with staff names
+        function populateStaffDropdown() {
+            const sortedNames = Object.keys(staffList).sort();
+            sortedNames.forEach(nama => {
+                const option = document.createElement('option');
+                option.value = nama;
+                option.textContent = nama;
+                namaSelect.appendChild(option);
+            });
+        }
+
+        // Update gred when name is selected
+        namaSelect.addEventListener('change', function() {
+            const selectedNama = this.value;
+            if (staffList[selectedNama]) {
+                gredInput.value = staffList[selectedNama];
+            }
+        });
+
+        // Set context based on QR
+        function setContext() {
+            const posUpper = pos.toUpperCase();
+            const roleLower = role.toLowerCase();
+
+            if (posUpper === 'C1' && roleLower === 'jadual') {
+                roleBadge.textContent = 'Kaunter 1 - Jadual';
+                roleBadge.style.background = 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)';
+                subtitle.textContent = 'Petugas Jadual Kaunter 1 - Scan Masuk';
+                document.getElementById('mainTitle').textContent = 'Waju 3-QR';
+                namaGroup.style.display = 'block';
+            } else if (posUpper === 'C2' && roleLower === 'jadual') {
+                roleBadge.textContent = 'Kaunter 2 - Jadual';
+                roleBadge.style.background = 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)';
+                subtitle.textContent = 'Petugas Jadual Kaunter 2 - Scan Masuk';
+                document.getElementById('mainTitle').textContent = 'Waju 3-QR';
+                namaGroup.style.display = 'block';
+            } else if (posUpper === 'BANTUAN' || roleLower === 'bantuan') {
+                roleBadge.textContent = 'Bantuan';
+                roleBadge.style.background = 'linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)';
+                subtitle.textContent = 'Petugas Bantuan - Scan & Catat Tugas';
+                document.getElementById('mainTitle').textContent = 'Waju 3-QR';
+                notesGroup.style.display = 'block';
+                namaGroup.style.display = 'block'; // Show dropdown for bantuan too
+            } else {
+                roleBadge.textContent = 'Tetapan Tidak Diketahui';
+                roleBadge.style.background = '#999';
+                subtitle.textContent = 'Sila semak URL QR anda';
+                document.getElementById('mainTitle').textContent = 'Waju 3-QR';
+            }
+        }
+
+        // Submit handler
+        document.getElementById('attendanceForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // All modes use dropdown for nama
+            let nama = namaSelect.value.trim();
+            let gred = gredInput.value.trim();
+
+            if (!nama) {
+                alert('Sila pilih nama petugas.');
+                return;
+            }
+
+            if (!gred) {
+                alert('Sila pastikan gred dipilih.');
+                return;
+            }
+
+            const catatan = catatanInput.value.trim();
+
+            // Validate for bantuan mode
+            if (notesGroup.style.display === 'block' && !catatan) {
+                alert('Sila masukkan catatan tugas.');
+                return;
+            }
+
+            // Show loading
+            submitBtn.disabled = true;
+            btnText.innerHTML = '<span class="loader"></span> Menyimpan...';
+
+            const formData = {
+                nama: nama,
+                gred: gred,
+                pos: pos,
+                role: role,
+                catatan: catatan || ''
+            };
+
+            try {
+                // Submit to Vercel API
+                const apiEndpoint = '/api/attendance';
+
+                const response = await fetch(apiEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Gagal menyimpan data');
+                }
+
+                // Show success
+                document.getElementById('successMessage').textContent =
+                    `Pendaftaran berjaya!\nNama: ${nama}\nGred: ${gred}\n${catatan ? 'Catatan: ' + catatan : ''}`;
+
+                document.getElementById('successModal').classList.add('active');
+
+                // Reset form
+                namaSelect.value = '';
+                gredInput.value = '';
+                if (catatanInput) catatanInput.value = '';
+                if (namaInput) namaInput.value = '';
+
+            } catch (error) {
+                alert('Ralat: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                btnText.textContent = 'Hantar Pendaftaran';
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('active');
+        }
+
+        // Initialize
+        populateStaffDropdown();
+        setContext();
+    </script>
+</body>
+</html>
